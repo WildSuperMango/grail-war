@@ -1,0 +1,174 @@
+const classic=(()=>{
+const modes="控疾守绝疾疾续阵续守破疾阵疾夺破破阵控阵夺破疾绝守续绝控破守疾疾守绝守阵控疾破疾疾续阵疾夺控续夺控阵控阵控夺疾控阵续阵控破夺疾守夺绝破控破阵控绝绝破续绝疾破续绝守阵控绝守续绝控破阵守阵夺守控疾夺疾破阵守破阵疾控续破破控绝阵绝疾阵控疾阵守破疾守破绝绝控续破阵阵阵疾阵破守疾破守阵绝疾控疾破疾控破续疾破疾续阵疾守阵续控破续守控控破阵绝阵疾夺破阵阵续守控破疾夺控控绝控绝疾疾续控夺疾控疾控绝绝破守阵续守续绝阵控续破疾破疾绝夺阵";
+const links=[[0,60],[36,72],[24,48],[37,48],[2,75],[2,50],[7,69],[7,64],[14,32],[16,28],[33,40],[4,62],[34,43],[38,128],[38,162],[87,39],[88,82],[109,193],[45,178],[45,199],[20,58],[5,79],[107,202],[24,37],[24,73],[37,73],[37,13],[13,48],[48,73],[3,75],[84,75],[84,50],[84,125],[2,125],[99,64],[99,69],[19,94],[19,95],[19,134],[94,135],[95,134],[94,151],[95,136],[93,44],[93,55],[18,145],[18,164],[93,190],[38,170],[40,105],[40,106],[33,106],[33,102],[40,120],[45,120],[45,121],[45,175],[39,121],[87,120],[74,120],[74,105],[74,176],[176,200],[102,175],[102,195],[120,195],[121,195],[176,195],[109,192],[109,174],[174,192],[174,193],[28,108],[16,203],[28,203]];
+// Stable rules for both the browser and the settlement endpoint. Only revealed
+// events are created. Replaying the seed and two orders per night recreates them.
+const five=[0,1,2,6,7,12,14,18,24,25,37,38,39,40,48,54,55,56,60,64,72,73,74,109,116,120,139,156,164,195];
+const four=[4,5,8,9,10,11,13,15,16,19,20,23,26,28,29,32,33,36,41,42,43,45,47,49,50,51,52,53,57,58,61,63,69,75,76,78,82,87,88,91,92,93,94,95,96,99,100,102,103,104,107,108,113,114,121,122,127,136,140,141,142,147,148,157,158,159,160,161,162,165,166,167,168,169,170,171,172,174,176,177,179,180,187,188,189,192,196,197,198,202];
+const tier=i=>five.includes(i)?5:four.includes(i)?4:3;
+const stats=i=>({star:tier(i),power:72+1*(tier(i)-3),art:90+4*(tier(i)-3),edge:tier(i)+2});
+const job=i=>i<84?i/12|0:(i-84)/18|0;
+const ids210=Array.from({length:210},(_,i)=>i);
+const classList=Array.from({length:7},(_,i)=>ids210.filter(id=>job(id)===i));
+const stars=[3,4,5].map(v=>ids210.filter(i=>tier(i)===v));
+function summonRoll(last=-1){
+ const r=Math.random(),pool=stars[r<.08?2:r<.40?1:0].filter(i=>i!==last);
+ return pool[Math.floor(Math.random()*pool.length)]
+}
+function random(w,n){
+ w.rng=(Math.imul(w.rng,1664525)+1013904223)>>>0;
+ return Math.floor(w.rng/4294967296*n)
+}
+const one=(w,list)=>list[random(w,list.length)];
+const openActions=['盟','攻','练','探'];
+function add(w,event){
+ event.night=w.night;
+ w.log.push(event);return event
+}
+function begin(id,seed){
+ const w={id,seed,rng:seed,orders:'',night:1,log:[],over:false,stage:'orders',level:0,ally:null,turn:0,effects:0,attacks:0,duels:0,used:[],routes:[]};
+ const ids=classList.map((p,i)=>job(id)===i?id:one(w,p));
+ // A chance of resonance boosts naturally scarce cross-class stories.
+ const mine=links.filter(r=>r.includes(id));
+ if(random(w,100)<55){
+  const pair=one(w,mine.length&&random(w,100)<75?mine:links.filter(p=>p.every(i=>job(i)!==job(id))));
+  for(const i of pair)ids[job(i)]=i;
+ }
+ w.ids=ids;w.alive=ids.slice();w.states=Object.fromEntries(ids.map(i=>[i,{seals:3,casts:0,wins:0,memories:[]}]));
+ add(w,{type:'bond',a:id});
+ links.forEach(([a,b],index)=>{if(ids.includes(a)&&ids.includes(b))add(w,{type:'link',a,b,index,away:a!==id&&b!==id})});
+ plan(w);return w
+}
+function plan(w){
+ w.turn=0;w.effects=0;w.attacks=0;w.stage='orders';w.used=[];
+ if(!w.alive.includes(w.ally)||w.alive.length<=2)w.ally=null;
+ const options=w.alive.filter(i=>i!==w.id&&i!==w.ally);
+ w.target=one(w,options);
+ w.candidate=w.ally??(w.alive.length>2?one(w,options.filter(i=>i!==w.target)):null);
+ w.zone=w.alive.length===2?9:one(w,Array.from({length:9},(_,i)=>i).filter(k=>!w.routes.includes(k)));
+ w.routes.push(w.zone);
+}
+function available(w){
+ return w.over||w.stage!=='orders'?[]:openActions.filter(x=>x!=='盟'||(w.candidate!=null&&!w.used.includes('盟')))
+}
+function autoOrder(w){
+ const options=available(w);
+ const choices=options.filter(c=>!w.used.includes(c));
+ if(w.turn===0&&w.night===1)return '探';
+ if(w.level<3&&!w.used.includes('练')&&w.night<=3&&((w.rng>>>11)%5<3))return '练';
+ return choices[(w.rng>>>13)%choices.length]
+}
+function recall(w,i,slot){
+ const past=w.states[i].memories;
+ if(past.includes(slot))return null;
+ past.push(slot);return slot
+}
+function act(w,kind){
+ if(!available(w).includes(kind))throw Error('unavailable action');
+ const id=w.id,e={type:'order',a:id,kind,number:++w.turn,zone:w.zone,variant:random(w,4),mem:null};
+ w.orders+=kind;w.used.push(kind);
+ if(kind==='盟'){
+  e.b=w.candidate;
+  if(w.ally!=null){e.result='support';e.gain=6}
+  else if(random(w,100)<68){e.result='accept';w.ally=e.b;e.gain=4}
+  else {e.result='decline';e.gain=2}
+ }else if(kind==='攻'){
+  e.b=w.target;w.attacks++;
+  e.gain=random(w,100)<72?9:3;
+ }else if(kind==='练'){
+  e.raised=w.level<4;
+  if(e.raised)w.level++;
+  e.gain=e.raised?3:6;
+ }else {
+  const find=random(w,4);
+  e.recover=find===0&&w.states[id].seals<3;
+  if(e.recover)w.states[id].seals++;
+  e.gain=e.recover?3:[7,10,5,6][find];
+ }
+ w.effects+=e.gain;
+ // Discovery and diplomacy invite quiet stories; attack and training
+ // recall another part of the hero's life. Never repeat an anecdote.
+ const which=(kind==='探'||kind==='盟')?0:1;
+ const known=w.states[id].memories;
+ if(!known.length||w.night>1)e.mem=recall(w,id,which);
+ if(w.night===2&&w.turn===2&&known.length===1&&e.mem==null)e.mem=recall(w,id,1-known[0]);
+ if(w.turn===2)w.stage='duel';
+ return add(w,e)
+}
+const modeFavors={破:'守',守:'疾',疾:'控',控:'阵',阵:'夺',夺:'续',续:'绝',绝:'破'};
+function standing(w,a,b){
+ const s=stats(a),p=w.states[a];
+ const buff=a===w.id?w.level*2+w.effects+(w.ally==null?0:4):8+random(w,11);
+ const timing=modeFavors[modes[a]]===modes[b]?s.edge:0;
+ return s.power+s.art/2+Math.min(p.wins,3)+buff+timing
+}
+function duel(w,a,b,away=false){
+ const sa=standing(w,a,b),sb=standing(w,b,a);
+ const first=away?false:w.night===1;
+ const aCasts=first||random(w,100)<Math.min(81,Math.max(23,50+(sa-sb)*1.45+(away?0:6*w.attacks)));
+ const caster=aCasts?a:b,target=aCasts?b:a;
+ const lead=aCasts?sa-sb:sb-sa;
+ const chance=Math.max(14,Math.min(70,37-lead*1.35+(w.states[target].casts===0?6:0)));
+ const respond=!first&&w.states[target].seals>0&&random(w,100)<chance;
+ const winner=respond?target:caster,loser=respond?caster:target;
+ // A counter spends one seal. Only the final blow eliminates a contract.
+ if(respond)w.states[target].seals--;
+ const shots=[caster,...(respond?[target]:[])].map(i=>({i,times:++w.states[i].casts}));
+ return {a,b,shots,winner,loser,zone:w.zone,respond}
+}
+function clash(w){
+ const d=duel(w,w.id,w.target);
+ w.duel=d;w.stage='result';
+ const mem=null;
+ return add(w,{type:'duel',a:d.a,b:d.b,zone:d.zone,shots:d.shots.slice(0,1),mem,ally:w.ally,variant:random(w,3)})
+}
+function remove(w,who){
+ w.alive=w.alive.filter(i=>i!==who);
+ if(w.ally===who)w.ally=null
+}
+function resolveDuel(w){
+ const d=w.duel;delete w.duel;
+ const {winner,loser}=d,first=w.night===1;
+ const saved=first||(w.alive.length>=4&&w.states[loser].seals>0&&random(w,100)<(loser===w.id?65:Math.max(12,47-17*w.attacks)));
+ const e={type:saved?'escape':'out',a:loser,b:winner,variant:random(w,3),zone:d.zone};
+ if(saved)w.states[loser].seals--;
+ else{
+  remove(w,loser);w.states[winner].wins++;
+  if(loser===w.id||w.alive.length===1){
+   w.over=true;w.stage='ended';w.rank=loser===w.id?w.alive.length+1:1;
+   e.type=w.rank===1?'win':'loss';return add(w,e)
+  }
+ }
+ add(w,e);
+ // Other masters' scenes happen after the player's outcome, never after death.
+ const other=w.alive.filter(i=>i!==w.id&&i!==d.b);
+ if(other.length>=2){
+  const a=one(w,other),b=one(w,other.filter(i=>i!==a)),o=duel(w,a,b,true);
+  const knockout=saved&&!first;
+  if(knockout){remove(w,o.loser);w.states[o.winner].wins++}
+  const mem=recall(w,o.winner,w.states[o.winner].memories.includes(0)?1:0);
+  add(w,{...o,type:'away',away:true,mem,knockout,zone:(w.zone+4)%9})
+ }
+ w.night++;plan(w);return e
+}
+function advance(w,order){
+ if(w.over)return null;
+ if(w.stage==='orders')return act(w,order??autoOrder(w));
+ if(w.stage==='duel')return clash(w);
+ if(w.duel.respond&&!w.duel.revealed){
+  w.duel.revealed=true;
+  return add(w,{type:'counter',a:w.duel.winner,b:w.duel.loser,shots:w.duel.shots.slice(1)})
+ }
+ return resolveDuel(w)
+}
+function replay(hero,seed,steps){
+ if(!Number.isInteger(hero)||hero<0||hero>=210||!Number.isInteger(seed)||seed<0||seed>4294967295||typeof steps!=='string'||steps.length>14)throw Error('invalid game');
+ const w=begin(hero,seed);
+ while(!w.over){
+  if(w.stage==='orders'&&w.orders.length>=steps.length)throw Error('unfinished');
+  advance(w,steps[w.orders.length])
+ }
+ if(w.orders!==steps)throw Error('excess steps');
+ return w
+}
+return {advance,replay,begin}})();
