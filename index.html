@@ -10,7 +10,7 @@
 <meta property="og:description" content="召唤你的英灵，陪他走过七夜。打开即玩，进度自动保存。">
 <link rel="icon" href="mark.svg">
 <link rel="preload" href="v17-banner.webp" as="image">
-<style>:root{--ink:#252b4b;--faded:#645f68;--paper:#fffdf5;--line:#d7c6a6;--honey:#ffcb49;--orange:#a7441e;--read:min(100% - 32px,784px);--ch0:url(v17-ch0.webp);--ch1:url(v17-ch1.webp);--ch2:url(v17-ch2.webp);--ch3:url(v17-ch3.webp);--ch4:url(v17-ch4.webp);--ch5:url(v17-ch5.webp);--ch6:url(v17-ch6.webp)}
+<style>:root{--ink:#252b4b;--faded:#645f68;--paper:#fffdf5;--line:#d7c6a6;--honey:#ffcb49;--orange:#a7441e;--read:min(100% - 32px,784px);--ch0:var(--img-v17-ch0,url(v17-ch0.webp));--ch1:var(--img-v17-ch1,url(v17-ch1.webp));--ch2:var(--img-v17-ch2,url(v17-ch2.webp));--ch3:var(--img-v17-ch3,url(v17-ch3.webp));--ch4:var(--img-v17-ch4,url(v17-ch4.webp));--ch5:var(--img-v17-ch5,url(v17-ch5.webp));--ch6:var(--img-v17-ch6,url(v17-ch6.webp))}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 body{margin:0;background:radial-gradient(#e4ceb780 1.05px,transparent 1.25px) 0 0/19px 19px,#fff6df;color:var(--ink);font:16px/1.72 system-ui,"PingFang SC","Microsoft YaHei",sans-serif;overflow-wrap:anywhere;padding-bottom:30px}
 [hidden]{display:none!important}
@@ -35,7 +35,7 @@ nav .ib:first-child{padding:0 14px;border-radius:20px;width:auto}
 .ib.major{background:var(--honey);box-shadow:inset 0 -4px #ed9b24,0 3px var(--ink)}
 button:active{transform:translateY(2px) scale(.98)}
 @media(hover:hover){button:hover{transform:translateY(-2px)}button:active{transform:translateY(1px)}.tile:hover{background:#fff3c9}}
-#cover{aspect-ratio:3;background:#233d7b url(v17-banner.webp) 50% 50%/cover;border:2.5px solid var(--ink);border-radius:26px 26px 0 0}
+#cover{aspect-ratio:3;background:#233d7b var(--img-v17-banner,url(v17-banner.webp)) 50% 50%/cover;border:2.5px solid var(--ink);border-radius:26px 26px 0 0}
 #contract{border:2.5px solid var(--ink);border-top:none;background:var(--paper);border-radius:0 0 26px 26px;box-shadow:0 5px var(--ink);padding:0 32px 28px}
 .invitation{padding:14px 0;text-align:center;font-family:"Songti SC","Noto Serif CJK SC",serif;font-weight:700;font-size:17px;letter-spacing:1px;border-bottom:1px dashed var(--line)}
 .summon{display:grid;grid-template-columns:38fr 62fr;align-items:center;margin:20px auto;width:min(610px,100%);gap:26px}
@@ -406,7 +406,7 @@ body.playing{padding-bottom:calc(var(--dock,145px) + 44px + env(safe-area-inset-
  21%,78%{opacity:1;transform:translate(-50%,-50%) rotate(-4deg)}
  100%{opacity:0;transform:translate(48%,-72%) rotate(5deg) scale(.94)}
 }
-.manga{position:absolute;inset:0;border-radius:10px;background:#324978 url(v17-cuts.webp) 0 0/200% 200% no-repeat}
+.manga{position:absolute;inset:0;border-radius:10px;background:#324978 var(--img-v17-cuts,url(v17-cuts.webp)) 0 0/200% 200% no-repeat}
 .frame-night .manga{background-position:100% 0}
 .frame-win .manga{background-position:0 100%}
 .frame-loss .manga{background-position:100% 100%}
@@ -597,7 +597,7 @@ body.playing{padding-top:calc(var(--board,112px) + 5px)}
 .event.snare h3,.snare .ord small{color:#a32617}
 .event.secret{background:linear-gradient(122deg,#fff9de,#f6efff);border:2px solid #755197;box-shadow:0 3px #503777}
 .secret h3{color:#673193}
-.finalArt{background:#bb1323 url(v17-final.webp) center/cover no-repeat}
+.finalArt{background:#bb1323 var(--img-v17-final,url(v17-final.webp)) center/cover no-repeat}
 .finalArt{width:min(100%,480px);margin:22px auto 0;aspect-ratio:1.5;border:3px solid var(--ink);border-radius:18px;box-shadow:0 4px var(--ink)}
 @media(max-width:700px){
  .fighter{--sz:min(9vw,44px);padding:0}
@@ -650,8 +650,8 @@ body.playing{padding-top:calc(var(--board,112px) + 5px)}
  #dock .choices .act small{font-size:12px}
 }
 #cutin.dawn .manga,#cutin.eclipse .manga{background-position:var(--col) var(--row);background-size:200% 200%}
-#cutin.dawn .manga{background-image:url(v17-dawn.webp)}
-#cutin.eclipse .manga{background-image:url(v17-eclipse.webp)}
+#cutin.dawn .manga{background-image:var(--img-v17-dawn,url(v17-dawn.webp))}
+#cutin.eclipse .manga{background-image:var(--img-v17-eclipse,url(v17-eclipse.webp))}
 .ib.honors,.earnedNote{display:flex;align-items:center;justify-content:center;gap:7px;background:#fff0c3;color:#774211;border:1px solid #dcb465;padding:8px 14px;border-radius:16px;font-weight:750;font-size:15px;margin:16px auto 4px;width:fit-content;height:auto;max-width:100%;box-shadow:0 2px #cda96c}
 .earnedNote{margin:10px auto;line-height:1.5}
 .honors .ic,.earnedNote .ic{width:22px;height:22px;flex:none}
@@ -689,7 +689,7 @@ body.playing{padding-top:calc(var(--board,112px) + 5px)}
 .vaultSky>img{width:85px;filter:drop-shadow(0 0 14px #ffc54280)}
 .vaultSky h3{color:#ffe69f;font:700 25px/1.5 "Songti SC","Noto Serif CJK SC",serif;margin:10px 0 2px}
 .vaultSky .face{margin:auto;--sz:100px}
-.face.astral{--pic:url(v17-cosmos.webp);box-shadow:0 0 0 2px #ffcd69,0 0 0 4px #533676}
+.face.astral{--pic:var(--img-v17-cosmos,url(v17-cosmos.webp));box-shadow:0 0 0 2px #ffcd69,0 0 0 4px #533676}
 .face.astral:before{inset:-8%}
 .awakened b{color:#63377d}
 .starNotice,.balance,.shortage{font-size:15px;text-align:center;color:#59357e;background:#f4ebff;border-radius:14px;padding:12px 9px;margin:14px 0;line-height:1.7}
@@ -718,7 +718,7 @@ body.playing{padding-top:calc(var(--board,112px) + 5px)}
 .medalTabs{flex-wrap:wrap;gap:4px}
 .medalTabs .chip{padding:6px 9px;font-size:13px}
 .badgeRow.award{grid-template-columns:68px minmax(0,1fr);gap:9px;background:white;border:2px solid var(--ink);border-radius:17px;box-shadow:1px 3px var(--ink);margin:12px 0;padding:10px}
-.awardPic{width:100%;aspect-ratio:1;background:white url(v17-awards.webp) no-repeat;background-size:400% 400%}
+.awardPic{width:100%;aspect-ratio:1;background:white var(--img-v17-awards,url(v17-awards.webp)) no-repeat;background-size:400% 400%}
 .members,.ladder{grid-column:1/-1;display:flex;gap:5px;font:12px/1.6 system-ui;color:#695f56}
 .members{flex-wrap:wrap}
 .ladder div,.members span{background:#f4f2ee;padding:4px 7px;border-radius:9px}
@@ -726,11 +726,12 @@ body.playing{padding-top:calc(var(--board,112px) + 5px)}
 .ladder b{display:block;font-size:15px}
 .ladder small{display:table;margin:2px auto}
 .award .got{background:#fff1bc;color:#69400c;box-shadow:inset 0 0 0 1px #e7bd58}
-
-#opening{text-align:center;padding:24px 12px}#opening progress{width:65%;accent-color:#96501d;display:block;margin:16px auto}
-
+#opening,#warm19{text-align:center;padding:10px;color:#645f68;font:13px system-ui}
+#opening progress{display:block;margin:12px auto}
+#warm19.ready{color:#34725b}
+.playing #warm19{display:none}
 .fate18{display:flex;align-items:center;gap:14px;padding:12px;margin:10px 0 18px;border-radius:20px;border:3px solid var(--ink);background:#fff3c8;box-shadow:0 4px var(--ink);font:15px/1.55 system-ui}
-.fate18 span{flex:none;width:clamp(70px,20vw,106px);aspect-ratio:1;background:url(v18-rules.webp) no-repeat;background-size:400% 300%;border-radius:15px;border:2px solid var(--ink)}
+.fate18 span{flex:none;width:clamp(70px,20vw,106px);aspect-ratio:1;background:var(--img-v18-rules,url(v18-rules.webp)) no-repeat;background-size:400% 300%;border-radius:15px;border:2px solid var(--ink)}
 .fate18 small{font-weight:bold;color:#894015}
 .fate18 h3{font-size:20px;margin:3px 0}
 .report18{width:min(470px,94vw)}
@@ -750,13 +751,60 @@ body.playing{padding-top:calc(var(--board,112px) + 5px)}
 <section id="alive" aria-label="七骑存活状态" hidden></section>
 <main>
  <div id="cover" role="img" aria-label="月色下，四位小英灵奔向闪闪发亮的圣杯"></div>
- <div id="contract"><div id="opening" role="status">正在召集英灵…<progress></progress><button onclick="location.reload()">重新载入</button></div></div>
+ <div id="contract"><div id="opening" role="status">正在召集英灵…<progress></progress><button onclick="location.reload()">重新载入</button></div></div><div id="warm19">插画准备中　0 / 16</div>
  <div id="saveStatus" role="status" hidden></div>
  <section id="story" aria-label="本局战记" aria-live="polite" aria-relevant="additions"></section>
 </main>
 <div id="dock" hidden></div>
 <button id="cutin" data-a="dismiss" hidden aria-live="polite"></button>
 <dialog id="modal" aria-labelledby="modalTitle"></dialog>
-<script>
-if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./v18-worker.js').catch(()=>{}))
+<script>(()=>{
+ const files=['banner','dawn','cuts',...Array.from({length:7},(_,i)=>'ch'+i),'eclipse','final','cosmos','awards'].map(n=>'v17-'+n+'.webp');
+ files.splice(1,0,'v18-rules.webp','mark.svg');
+ const cacheName='seven-art-19',status=document.getElementById('warm19'),kept=new Map();
+ const store=(async()=>{try{return await caches.open(cacheName)}catch{return null}})();
+ const sw=navigator.serviceWorker;
+ if(sw)sw.register('./v19-worker.js').catch(()=>{});
+ let active=false,retry,delay=3000;
+ async function load(file){
+  const cache=await store;
+  const hit=await cache?.match(file).catch(()=>null);
+  let r=hit;
+  if(!r){
+   const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),30000);
+   try{
+    r=await fetch(file,{cache:'force-cache',priority:'low',signal:controller.signal});
+    if(!r.ok||!r.headers.get('Content-Type')?.startsWith('image/'))throw Error();
+    r=new Response(await r.blob(),{headers:{'Content-Type':r.headers.get('Content-Type')}})
+   }finally{clearTimeout(timer)}
+  }
+  const url=URL.createObjectURL(await r.clone().blob());
+  const pic=new Image();pic.decoding='async';
+  try{
+   await new Promise((ok,bad)=>{pic.onload=ok;pic.onerror=bad;pic.src=url});
+   if(pic.decode)await pic.decode().catch(()=>{});
+  }catch(e){URL.revokeObjectURL(url);if(cache)await cache.delete(file).catch(()=>{});throw e}
+  kept.set(file,pic);
+  if(file.endsWith('.webp'))document.documentElement.style.setProperty('--img-'+file.split('.')[0],'url("'+url+'")');
+  if(!hit&&cache)await cache.put(file,r).catch(()=>{});
+  status.textContent='插画准备中　'+kept.size+' / '+files.length
+ }
+ async function run(){
+  if(active||kept.size===files.length)return;
+  active=true;clearTimeout(retry);
+  const q=files.filter(f=>!kept.has(f));
+  async function drain(){while(q.length)await load(q.shift()).catch(()=>{})}
+  await Promise.all([drain(),drain(),drain()]);
+  active=false;
+  if(kept.size===files.length){
+   status.textContent='✓ 插画已就绪　16 / 16';
+   status.classList.add('ready');
+  }else{
+   status.textContent='插画 '+kept.size+'/16 · 网络恢复后自动补载';
+   retry=setTimeout(run,delay);delay=Math.min(delay*2,60000)
+  }
+ }
+ addEventListener('online',run);
+ run()
+})();
 </script></body></html>
