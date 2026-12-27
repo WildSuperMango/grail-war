@@ -815,7 +815,38 @@ body.playing{padding-top:calc(var(--board,112px) + 5px)}
 .guide .again20{margin:12px auto}
 </style>
 <style>
-.training{overflow:hidden}
+/* Keep the real story entry visible through the tutorial shade. */
+.training{overflow:hidden;overflow-anchor:none}
+.training.playing #story::after{content:"";display:block;height:100vh}
+.training:not(.playing) main::after{content:"";display:block;height:60vh}
+.training .reading23{position:relative;z-index:9999;animation:none!important;outline:3px solid #ffcf60;outline-offset:1px;box-shadow:0 0 0 6px #493247,0 6px 20px #24173340;border-radius:17px;background:#fff9e9;overflow:auto;overscroll-behavior:contain;max-height:var(--room23);scrollbar-width:thin;scrollbar-color:#b58132 #fff2ce}
+.training #contract .reading23{padding:9px 13px}
+@media(max-height:480px){
+ .training #contract .reading23 .portrait,.training #contract .reading23 .desc p,.training #contract .reading23 .meta{display:none}
+ .training #contract .reading23 .desc{display:flex;align-items:center;justify-content:center;gap:12px}
+ .training #contract .reading23{display:block}
+ .training #contract .reading23 h2{font-size:20px;margin:0}
+}
+.training #story .reading23{padding:13px 17px}
+.training #story .reading23 :is(.resultNote,.pledge,.cry,.cheer,.resolve>div>p,.ord+p),.training .reading23 .weapon{background:#ffeba8;color:#482312;border-radius:9px;padding:6px 10px}
+.training #story .reading23 .resultNote{font-size:16px;font-weight:750}
+.training .reading23 .cry:before{background:#ffeba8}
+.training #story .reading23 :is(.past,details),.training #story .reading23.win .row+p{display:none}
+.training #story .reading23 .resultNote{margin-block:6px}
+.training #story .reading23.order:has(.resultNote){display:flex;flex-direction:column}
+.training #story .reading23.order .ord{order:-2}
+.training #story .reading23.order .resultNote{order:-1}
+@media(max-height:730px){
+ .training #story .reading23{font-size:14px;line-height:1.5;padding:9px 12px}
+ .training #story .reading23 .row{--sz:34px}
+ .training #story .reading23 h2{font-size:17px}
+ .training #story .reading23 .cry{font-size:15px}
+ .training #story .reading23.vows>p{display:none}
+}
+body:not(.training) #story>.fresh23{outline:3px solid #edab32;outline-offset:2px;box-shadow:0 0 0 6px #ffda7455}
+body:not(.training) .fresh23 :is(.resultNote,.cry,.pledge,.ord+p,.resolve>div>p,.cheer){background:#ffedac;color:#42283b;border-radius:6px}
+body:not(.training) .fresh23 .cry:before{background:#ffedac}
+
 #halo21{position:fixed;pointer-events:none;z-index:9998;border:3px solid #fff5ae;border-radius:15px;box-shadow:0 0 0 3px #ffad17,0 0 0 5px #482544,0 0 0 120vmax #100d30bd}
 #halo21:before{content:"";position:absolute;inset:-5px;border:3px solid #ffd854;border-radius:17px;animation:guideRing 1.4s ease-out infinite}
 @keyframes guideRing{to{inset:-16px;opacity:0;border-radius:24px}}
@@ -872,14 +903,60 @@ body.playing{padding-top:calc(var(--board,112px) + 5px)}
  ['next','这一战谁都退不了。御主，等我把圣杯带回来！','点击「开始决战」',()=>push(()=>false)],
  ['home','赢了！演练到此为止。下回赢了可就真能把圣杯带回家了！','点击「返回主页」结束练习',exitGuide]
  ];
+ // Only the most recent personal event gets the emphasis.
+ const personalEntry='article:not(.pair),.clash';
+ let fresh,timer,reading;
+ function clearFresh(){
+  clearTimeout(timer);fresh?.classList.remove('fresh23');fresh=null
+ }
+ new MutationObserver(records=>{
+  if(saved||!s.war)return;
+  const nodes=records.flatMap(r=>Array.from(r.addedNodes));
+  if(nodes.length>10)return;
+  const last=nodes.reverse().find(el=>el.matches?.(personalEntry));
+  if(!last)return;
+  clearFresh();fresh=last;fresh.classList.add('fresh23');
+  timer=setTimeout(clearFresh,4200)
+ }).observe(story,{childList:true});
+ function selectReading(){
+  const selectors=['.joinNote','.joinNote','.joinNote','.order',null,'.order','.art','.escape','.escape','.order','.vows','.win'];
+  const selector=selectors[index-2];
+  const next=modal.open?null:!w?contract.querySelector('.summon'):selector?Array.from(story.children).reverse().find(el=>el.matches(selector)):null;
+  if(reading===next)return;
+  if(reading){reading.classList.remove('reading23');reading.style.removeProperty('translate');delete reading.dataset.shift}
+  reading=next;
+  if(reading){reading.classList.add('reading23');reading.scrollTop=0}
+ }
  function position(){
   if(!saved||!target)return;
-  const r=target.getBoundingClientRect(),vw=innerWidth,vh=innerHeight;
+  const vw=innerWidth,vh=innerHeight,h=tip.offsetHeight,b=tip.offsetWidth;
+  if(!w){
+   const y=target.getBoundingClientRect().bottom+scrollY-(vh-h-68);
+   if(Math.abs(y-scrollY)>1)window.scrollTo({top:y,behavior:'instant'})
+  }
+  const r=target.getBoundingClientRect();
   Object.assign(halo.style,{left:r.left-4+'px',top:r.top-4+'px',width:r.width+8+'px',height:r.height+8+'px'});
-  const h=tip.offsetHeight,b=tip.offsetWidth,c=r.left+r.width/2;
-  const x=Math.max(12,Math.min(c-b/2,vw-b-12)),below=r.top<h+64&&vh-r.bottom>r.top;
+  const c=r.left+r.width/2;
+  const x=Math.max(12,Math.min(c-b/2,vw-b-12)),below=!w||(r.top<h+64&&vh-r.bottom>r.top);
   halo.classList.toggle('below',below);
-  tip.style.left=x+'px';tip.style.top=Math.max(6,Math.min(vh-h-10,below?r.bottom+52:r.top-h-52))+'px';
+  const y=Math.max(6,Math.min(vh-h-10,below?r.bottom+52:r.top-h-52));
+  tip.style.left=x+'px';tip.style.top=y+'px';
+  if(!reading)return;
+  let top=w?(below?y+h+19:alivePanel.getBoundingClientRect().bottom+15):14;
+  const end=!w?r.top-57:below?dock.getBoundingClientRect().top-15:y-17;
+  if(end-top<115)top=below&&w?y+h+14:12;
+  const room=Math.max(60,end-top);
+  reading.style.setProperty('--room23',Math.floor(room)+'px');
+  if(!w){
+   const rect=reading.getBoundingClientRect();
+   const offset=Math.max(0,top-rect.top+(Number(reading.dataset.shift)||0));
+   reading.dataset.shift=offset;reading.style.translate='0 '+offset+'px'
+  }else{
+   const rect=reading.getBoundingClientRect();
+   const wanted=top+(room-rect.height)*.5;
+   if(Math.abs(rect.top-wanted)>1)window.scrollTo({top:scrollY+rect.top-wanted,behavior:'instant'})
+  }
+
  }
  function show(){
   const [key,line,instruction]=steps[index];
@@ -888,13 +965,14 @@ body.playing{padding-top:calc(var(--board,112px) + 5px)}
   const parent=modal.open?modal:document.body;
   parent.append(halo,tip);
   tip.innerHTML='<div class="speaker">'+(index?face(1):'<img src="mark.svg" alt="">')+'<b>'+(index?'花木兰':'新手教学')+'</b><span class="count">练习 · '+(index+1)+' / '+steps.length+'</span><button type="button">'+(saved.state.war?'返回对局':'退出练习')+'</button></div>'+line+'<em>'+instruction+'</em>';
-  if(!w||modal.open)target.scrollIntoView({block:'center',behavior:'instant'});
+  selectReading();
+  if(modal.open)target.scrollIntoView({block:'center',behavior:'instant'});
   target.setAttribute('aria-describedby',tip.id);
   target.focus({preventScroll:true});position();requestAnimationFrame(position)
  }
  function enter(){
   if(saved)return;
-  pause();dismiss();observer?.disconnect();
+  clearFresh();pause();dismiss();observer?.disconnect();
   if(modal.open)modal.close();
   saved={state:s,settings:{...prefs},y:scrollY};
   document.body.classList.add('training');
@@ -907,6 +985,7 @@ body.playing{padding-top:calc(var(--board,112px) + 5px)}
  function exitGuide(){
   if(!saved)return;
   if(modal.open)modal.close();
+  reading?.classList.remove('reading23');reading=null;
   const old=saved;saved=null;w=null;halo.remove();tip.remove();
   target?.removeAttribute('aria-describedby');
   document.body.classList.remove('training');Object.assign(prefs,old.settings);
@@ -928,7 +1007,7 @@ body.playing{padding-top:calc(var(--board,112px) + 5px)}
  window.addEventListener('storage',()=>{if(saved)exitGuide()},true);
  window.addEventListener('pagehide',exitGuide);
  window.addEventListener('resize',position);
- if(typeof ResizeObserver!=='undefined'){const watch=new ResizeObserver(position);[tip,contract,dock,alivePanel].forEach(el=>watch.observe(el))}
+ if(typeof ResizeObserver!=='undefined'){const watch=new ResizeObserver(position);[tip,contract,dock,alivePanel,story].forEach(el=>watch.observe(el))}
  document.addEventListener('scroll',position,true);
  modal.addEventListener('cancel',e=>{if(saved){e.preventDefault();exitGuide()}});
  home.onclick=enter;
