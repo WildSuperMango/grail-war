@@ -888,20 +888,20 @@ body:not(.training) .fresh23 .cry:before{background:#ffedac}
   story.insertAdjacentHTML('beforeend',entry(e,w));redraw()
  }
  const steps=[
- ['reroll','七位御主各带一名英灵争夺圣杯。你下令，英灵出战。撑到最后就能夺杯！','点击「再抽一次」更换英灵',()=>summon(1,true)],
- ['join','花木兰应召而来！御主，今夜可愿与我并肩一战？','点击「加入战斗」与木兰缔结契约',()=>{w=begin(1,2125,5);s={id:1,war:w,settled:true};launch(true)}],
- ['#alive .self','左边第一个就是我。谁的头像灰了，谁就出局。可别让我先倒下啊！','点击左上角的木兰头像'],
- ['mode','每晚能行动两次。今夜听你的！','点击「自动 / 手动」切换到手动',()=>{prefs.automatic=false;dockView()}],
- ['order:练','趁敌人还没露面，陪我过两招吧。练出来的本事到决战时也用得上。','点击「提升自己」增加 2 点战力',()=>order('练')],
- ['order:攻','还剩一次行动。与其等人找上门，咱们先出手！','点击「攻击」挑选对手',()=>chooseOrder('攻')],
- ['aim:'+targetCode('攻',24),'挑对手先看职阶。赵云是枪兵，正好被我这个剑士克制。','点击赵云这一行',()=>{modal.close();order(targetCode('攻',24))}],
- ['next','赵云来了！这一仗交给我。时机一到我自会使出宝具。','点击「下一步」观看交锋',()=>push()],
- ['next','中了我这一剑还想走？除非他的御主舍得用掉一枚令咒……','点击「下一步」查看战果',()=>push()],
- ['mode','还真让他逃了！瞧，赵云的头像还亮着。接下来换我拿主意吧。','点击「自动 / 手动」切回自动',()=>{prefs.automatic=true;dockView()}],
- ['auto','不想一条条翻战报？开了自动播放就能一直往下看。','点击「自动播放」快进到第七夜',()=>push(()=>w.night===7&&w.stage==='vows')],
- ['next','只剩最后一个对手了。御主，你想知道我会许什么愿吗？','点击「聆听心愿」',()=>push()],
- ['next','这一战谁都退不了。御主，等我把圣杯带回来！','点击「开始决战」',()=>push(()=>false)],
- ['home','赢了！演练到此为止。下回赢了可就真能把圣杯带回家了！','点击「返回主页」结束练习',exitGuide]
+ ['reroll','游戏目标','七位御主各召唤一名英灵。你负责安排行动，英灵会自动战斗。赢得第七夜的决战即可获得圣杯。','点击「再抽一次」更换英灵',()=>summon(1,true)],
+ ['join','选择英灵','开战前可以反复召唤英灵，次数不限。加入战斗后，本局就不能再更换英灵。','点击「加入战斗」让花木兰参战',()=>{w=begin(1,2125,5);s={id:1,war:w,settled:true};launch(true)}],
+ ['#alive .self','存活状态','最左侧是你的英灵。灰色头像表示该英灵已退场。你的英灵一旦退场，本局就会结束。','点击花木兰的头像继续'],
+ ['mode','手动选择','每晚可以行动两次。切换到手动模式后，每次行动都由你选择。','点击「自动 / 手动」切换到手动模式',()=>{prefs.automatic=false;dockView()}],
+ ['order:练','提升战力','本次强化消耗一次行动，可为英灵增加 2 点战力。加成持续到本局结束。','点击「提升自己」',()=>order('练')],
+ ['order:攻','主动攻击','今晚还剩一次行动。选择「攻击」后，你可以指定今晚要挑战的对手。','点击「攻击」打开对手列表',()=>chooseOrder('攻')],
+ ['aim:'+targetCode('攻',24),'职阶克制','「我方克制」表示你的英灵拥有职阶优势。剑士克制枪兵，因此花木兰对阵赵云时更有胜算。','点击赵云所在的一行',()=>{modal.close();order(targetCode('攻',24))}],
+ ['next','自动战斗','两次行动都已用完。交战时英灵会自动攻击，并根据战况决定何时释放宝具。','点击「下一步」查看交战过程',()=>push()],
+ ['next','令咒救援','英灵战败时，系统有时会自动消耗一枚令咒将其召回。被召回的英灵可以继续参战。','点击「下一步」查看战果',()=>push()],
+ ['mode','自动选择','赵云已撤离，头像仍然亮着。切回自动模式后，系统会替你安排每晚的两次行动。','点击「自动 / 手动」切换到自动模式',()=>{prefs.automatic=true;dockView()}],
+ ['auto','自动播放','开启自动播放后，战报会连续显示，无需逐次点击「下一步」。本次练习会直接跳到第七夜。','点击「自动播放」',()=>push(()=>w.night===7&&w.stage==='vows')],
+ ['next','决战心愿','第七夜只剩两组参战者。决战前，双方英灵会说出各自想用圣杯实现的愿望。','点击「聆听心愿」查看双方的愿望',()=>push()],
+ ['next','最终决战','决战中无法撤退，也不能请求盟友支援。击败最后一名对手即可获胜。','点击「开始决战」',()=>push(()=>false)],
+ ['home','练习完成','你已赢得决战。练习不计入战绩，也不会发放圣杯。正式对局每获胜一次可获得一座圣杯。','点击「返回主页」结束练习',exitGuide]
  ];
  // Only the most recent personal event gets the emphasis.
  const personalEntry='article:not(.pair),.clash';
@@ -959,12 +959,17 @@ body:not(.training) .fresh23 .cry:before{background:#ffedac}
 
  }
  function show(){
-  const [key,line,instruction]=steps[index];
+  const [key,title,line,instruction]=steps[index];
+  const finalStep=index===steps.length-1;
+  if(finalStep&&saved.state.war){
+   const homeButton=dock.querySelector(action('home'));
+   if(homeButton)homeButton.textContent='返回原对局'
+  }
   target=document.querySelector(key.startsWith('#')?key:action(key));
   if(!target){exitGuide();return}
   const parent=modal.open?modal:document.body;
   parent.append(halo,tip);
-  tip.innerHTML='<div class="speaker">'+(index?face(1):'<img src="mark.svg" alt="">')+'<b>'+(index?'花木兰':'新手教学')+'</b><span class="count">练习 · '+(index+1)+' / '+steps.length+'</span><button type="button">'+(saved.state.war?'返回对局':'退出练习')+'</button></div>'+line+'<em>'+instruction+'</em>';
+  tip.innerHTML='<div class="speaker"><img src="mark.svg" alt=""><b>'+title+'</b><span class="count">练习 · '+(index+1)+' / '+steps.length+'</span><button type="button">'+(saved.state.war?'返回对局':'退出练习')+'</button></div>'+line+'<em>'+(finalStep&&saved.state.war?'点击「返回原对局」继续游戏':instruction)+'</em>';
   selectReading();
   if(modal.open)target.scrollIntoView({block:'center',behavior:'instant'});
   target.setAttribute('aria-describedby',tip.id);
@@ -997,7 +1002,7 @@ body:not(.training) .fresh23 .cry:before{background:#ffedac}
   if(tip.contains(e.target)&&e.target.closest('button'))return exitGuide();
   if(!target.contains(e.target))return;
   target.removeAttribute('aria-describedby');
-  const run=steps[index++][3];run?.();if(saved)show()
+  const run=steps[index++][4];run?.();if(saved)show()
  },true);
  window.addEventListener('keydown',e=>{
   if(!saved)return;
