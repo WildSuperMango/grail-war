@@ -816,26 +816,27 @@ body.playing{padding-top:calc(var(--board,112px) + 5px)}
 </style>
 <style>
 .training{overflow:hidden}
-#halo21{position:fixed;pointer-events:none;z-index:9998;border:3px solid #ffce48;border-radius:16px;box-shadow:0 0 0 2px #fff5c9,0 0 21px #ffb52f,0 0 0 200vmax #100f31ab}
+#halo21{position:fixed;pointer-events:none;z-index:9998;border:3px solid #fff5ae;border-radius:15px;box-shadow:0 0 0 3px #ffad17,0 0 0 5px #482544,0 0 0 120vmax #100d30bd}
+#halo21:before{content:"";position:absolute;inset:-5px;border:3px solid #ffd854;border-radius:17px;animation:guideRing 1.4s ease-out infinite}
+@keyframes guideRing{to{inset:-16px;opacity:0;border-radius:24px}}
+.training button[aria-describedby="coach21"]{background:linear-gradient(#fff5a4,#ffc540)!important;color:#281d42!important;border-color:#6b3923!important;box-shadow:inset 0 0 0 2px #fff8bc!important;outline:none;transform:none!important;transition:none;opacity:1;cursor:pointer}
+.training [aria-describedby="coach21"] :is(small,strong,span:not(.face)){color:#392342!important}
+.training [aria-describedby="coach21"].fighter{border-radius:12px}
 #coach21{position:fixed;z-index:9999;width:min(374px,calc(100vw - 24px));background:#fff9e8;color:#262441;border:2px solid #282445;box-shadow:0 4px #282445,0 10px 25px #11092640;border-radius:18px;padding:11px 15px 14px;text-align:left;font:15px/1.55 system-ui,sans-serif}
-#coach21:after{content:"";position:absolute;background:#fff9e8;width:16px;height:16px;left:var(--arrow);top:100%;transform:translate(-50%,-48%) rotate(45deg);border:solid #282445;border-width:0 2px 2px 0}
-#coach21.below:after{top:0;transform:translate(-50%,-52%) rotate(225deg)}
+#halo21:after{content:"";position:absolute;left:50%;bottom:calc(100% + 10px);margin-left:-15px;width:30px;height:25px;background:#ffda32;clip-path:polygon(28% 0,72% 0,72% 40%,100% 40%,50% 100%,0 40%,28% 40%);animation:guideArrow .8s ease-in-out infinite alternate}
+#halo21.below:after{top:calc(100% + 10px);bottom:auto;rotate:180deg}
+@keyframes guideArrow{to{transform:translateY(-6px)}}
 #coach21 .speaker{display:flex;align-items:center;gap:7px;color:#584194;font-size:14px;margin-bottom:6px}
 #coach21 .face{--sz:34px;width:34px;height:34px}
 #coach21 img{width:29px}
 #coach21 button{margin-left:auto;padding:5px 9px;color:#584f68;background:#ece5da;border-radius:12px;font-size:13px;min-height:32px}
-#coach21 em{font-weight:800;color:#a23720;font-style:normal}
+#coach21 em{display:block;margin-top:8px;padding-top:7px;border-top:1px dashed #d6b889;font-weight:800;color:#922e11;font-style:normal}
 #coach21 .count{font-size:12px;color:#746982}
 .training .out .prize,.training .out [data-a=report],.training #go20{display:none}
 @media(max-height:480px){#coach21{padding:5px 10px 8px;font-size:14px;line-height:1.35}#coach21 .speaker{margin:0}}
 </style>
 <script>
 (()=>{
- const seen='grail-tutorial-seen-1';
- let first=false;
- try{
-  first=!localStorage.getItem(seen)&&!Object.keys(localStorage).some(k=>k.startsWith('seven-diary-1')&&/:(now|archive)$/.test(k));
- }catch{}
  document.addEventListener('DOMContentLoaded',()=>{
  if(typeof begin!=='function'||typeof s==='undefined'||!s)return;
  const home=document.querySelector('#go20'),halo=document.createElement('div'),tip=document.createElement('aside');
@@ -856,40 +857,39 @@ body.playing{padding-top:calc(var(--board,112px) + 5px)}
   story.insertAdjacentHTML('beforeend',entry(e,w));redraw()
  }
  const steps=[
- ['reroll','你是御主，英灵替你战斗。七组里，<em>只剩你们一组</em>就能捧走圣杯。先点「再抽一次」，看看谁来应召。',()=>summon(1,true)],
- ['join','御主，我是花木兰。你来定计，我来迎敌。点<em>「加入战斗」</em>，咱们就出发。',()=>{w=begin(1,2125,5);s={id:1,war:w,settled:true};launch(true)}],
- ['#alive','最左边是我。头像变灰，说明这位英灵已经退场。<em>要是我退场，你这局就输了。</em>点这排头像，接着看行动栏。'],
- ['mode','每晚你能下两道命令。现在是自动，点一下切到<em>手动</em>，今晚由你来指挥。',()=>{prefs.automatic=false;dockView()}],
- ['order:练','可以找人结盟，也能去探索，不过可能遇上埋伏。先点<em>「提升自己」</em>，陪我练几招。',()=>order('练')],
- ['order:攻','战力加了两点，能一直留到决战。还剩一次行动，点<em>「攻击」</em>，咱们自己挑对手。',()=>chooseOrder('攻')],
- ['aim:'+targetCode('攻',24),'看赵云名字下的<em>「我方克制」</em>。我的剑对他的枪有优势。点赵云这一行，向他挑战。',()=>{modal.close();order(targetCode('攻',24))}],
- ['next','两道命令都下完了。交手时，我会自己找机会用宝具。点<em>「下一步」</em>，看我出招。',()=>push()],
- ['next','这就是我的宝具！对方御主还能用令咒把人救走。点<em>「下一步」</em>，看赵云有没有退场。',()=>push()],
- ['mode','赵云被令咒救走了，头像还亮着。点回<em>自动</em>，接下来每晚的两次行动就交给我。',()=>{prefs.automatic=true;dockView()}],
- ['auto','想连着看战况，就点<em>「自动播放」</em>。这次练习直接快进到第七夜。',()=>push(()=>w.night===7&&w.stage==='vows')],
- ['next','只剩两组了。点<em>「聆听心愿」</em>，听听我们为什么想赢得圣杯。',()=>push()],
- ['next','最后一战，谁也不能再撤退了。御主，点<em>「开始决战」</em>吧！',()=>push(()=>false)],
- ['home','我们赢了！练习不计战绩，也不发圣杯。点<em>「返回主页」</em>，就能退出练习，回到刚才的游戏。',exitGuide]
+ ['reroll','七位御主各带一名英灵争夺圣杯。你下令，英灵出战。撑到最后就能夺杯！','点击「再抽一次」更换英灵',()=>summon(1,true)],
+ ['join','花木兰应召而来！御主，今夜可愿与我并肩一战？','点击「加入战斗」与木兰缔结契约',()=>{w=begin(1,2125,5);s={id:1,war:w,settled:true};launch(true)}],
+ ['#alive .self','左边第一个就是我。谁的头像灰了，谁就出局。可别让我先倒下啊！','点击左上角的木兰头像'],
+ ['mode','每晚能行动两次。今夜听你的！','点击「自动 / 手动」切换到手动',()=>{prefs.automatic=false;dockView()}],
+ ['order:练','趁敌人还没露面，陪我过两招吧。练出来的本事到决战时也用得上。','点击「提升自己」增加 2 点战力',()=>order('练')],
+ ['order:攻','还剩一次行动。与其等人找上门，咱们先出手！','点击「攻击」挑选对手',()=>chooseOrder('攻')],
+ ['aim:'+targetCode('攻',24),'挑对手先看职阶。赵云是枪兵，正好被我这个剑士克制。','点击赵云这一行',()=>{modal.close();order(targetCode('攻',24))}],
+ ['next','赵云来了！这一仗交给我。时机一到我自会使出宝具。','点击「下一步」观看交锋',()=>push()],
+ ['next','中了我这一剑还想走？除非他的御主舍得用掉一枚令咒……','点击「下一步」查看战果',()=>push()],
+ ['mode','还真让他逃了！瞧，赵云的头像还亮着。接下来换我拿主意吧。','点击「自动 / 手动」切回自动',()=>{prefs.automatic=true;dockView()}],
+ ['auto','不想一条条翻战报？开了自动播放就能一直往下看。','点击「自动播放」快进到第七夜',()=>push(()=>w.night===7&&w.stage==='vows')],
+ ['next','只剩最后一个对手了。御主，你想知道我会许什么愿吗？','点击「聆听心愿」',()=>push()],
+ ['next','这一战谁都退不了。御主，等我把圣杯带回来！','点击「开始决战」',()=>push(()=>false)],
+ ['home','赢了！演练到此为止。下回赢了可就真能把圣杯带回家了！','点击「返回主页」结束练习',exitGuide]
  ];
  function position(){
   if(!saved||!target)return;
   const r=target.getBoundingClientRect(),vw=innerWidth,vh=innerHeight;
   Object.assign(halo.style,{left:r.left-4+'px',top:r.top-4+'px',width:r.width+8+'px',height:r.height+8+'px'});
   const h=tip.offsetHeight,b=tip.offsetWidth,c=r.left+r.width/2;
-  const x=Math.max(12,Math.min(c-b/2,vw-b-12)),below=r.top<h+36&&vh-r.bottom>r.top;
-  tip.classList.toggle('below',below);
-  tip.style.left=x+'px';tip.style.top=Math.max(6,Math.min(vh-h-10,below?r.bottom+22:r.top-h-22))+'px';
-  tip.style.setProperty('--arrow',Math.max(22,Math.min(b-22,c-x))+'px')
+  const x=Math.max(12,Math.min(c-b/2,vw-b-12)),below=r.top<h+64&&vh-r.bottom>r.top;
+  halo.classList.toggle('below',below);
+  tip.style.left=x+'px';tip.style.top=Math.max(6,Math.min(vh-h-10,below?r.bottom+52:r.top-h-52))+'px';
  }
  function show(){
-  const [key,line]=steps[index];
+  const [key,line,instruction]=steps[index];
   target=document.querySelector(key.startsWith('#')?key:action(key));
   if(!target){exitGuide();return}
   const parent=modal.open?modal:document.body;
   parent.append(halo,tip);
-  tip.innerHTML='<div class="speaker">'+(index?face(1):'<img src="mark.svg" alt="">')+'<b>'+(index?'花木兰':'新手教学')+'</b><span class="count">练习 · '+(index+1)+' / '+steps.length+'</span><button type="button">'+(saved.state.war?'返回对局':'跳过教学')+'</button></div>'+line;
+  tip.innerHTML='<div class="speaker">'+(index?face(1):'<img src="mark.svg" alt="">')+'<b>'+(index?'花木兰':'新手教学')+'</b><span class="count">练习 · '+(index+1)+' / '+steps.length+'</span><button type="button">'+(saved.state.war?'返回对局':'退出练习')+'</button></div>'+line+'<em>'+instruction+'</em>';
   if(!w||modal.open)target.scrollIntoView({block:'center',behavior:'instant'});
-  target.tabIndex=0;target.setAttribute('aria-describedby',tip.id);
+  target.setAttribute('aria-describedby',tip.id);
   target.focus({preventScroll:true});position();requestAnimationFrame(position)
  }
  function enter(){
@@ -908,7 +908,7 @@ body.playing{padding-top:calc(var(--board,112px) + 5px)}
   if(!saved)return;
   if(modal.open)modal.close();
   const old=saved;saved=null;w=null;halo.remove();tip.remove();
-  alivePanel.removeAttribute('tabindex');alivePanel.removeAttribute('aria-describedby');
+  target?.removeAttribute('aria-describedby');
   document.body.classList.remove('training');Object.assign(prefs,old.settings);
   resume(old.state);requestAnimationFrame(()=>{if(!saved)window.scrollTo({top:old.y,behavior:'instant'})})
  }
@@ -917,29 +917,26 @@ body.playing{padding-top:calc(var(--board,112px) + 5px)}
   e.preventDefault();e.stopImmediatePropagation();
   if(tip.contains(e.target)&&e.target.closest('button'))return exitGuide();
   if(!target.contains(e.target))return;
-  target.removeAttribute('aria-describedby');if(target===alivePanel)target.removeAttribute('tabindex');
-  const run=steps[index++][2];run?.();if(saved)show()
+  target.removeAttribute('aria-describedby');
+  const run=steps[index++][3];run?.();if(saved)show()
  },true);
  window.addEventListener('keydown',e=>{
   if(!saved)return;
   if(e.key==='Escape'){e.preventDefault();exitGuide()}
   else if(e.key==='Tab'){e.preventDefault();(document.activeElement===target?tip.querySelector('button'):target).focus({preventScroll:true})}
-  else if(target===alivePanel&&['Enter',' '].includes(e.key)&&document.activeElement===target){e.preventDefault();target.click()}
  },true);
  window.addEventListener('storage',()=>{if(saved)exitGuide()},true);
  window.addEventListener('pagehide',exitGuide);
  window.addEventListener('resize',position);
- if(typeof ResizeObserver!=='undefined')new ResizeObserver(position).observe(tip);
+ if(typeof ResizeObserver!=='undefined'){const watch=new ResizeObserver(position);[tip,contract,dock,alivePanel].forEach(el=>watch.observe(el))}
  document.addEventListener('scroll',position,true);
  modal.addEventListener('cancel',e=>{if(saved){e.preventDefault();exitGuide()}});
  home.onclick=enter;
  document.addEventListener('click',e=>{
   if(!e.target.closest('[data-a="help"]'))return;
   const guide=modal.querySelector('.guide');if(!guide||guide.querySelector('.again20'))return;
-  const b=document.createElement('button');b.className='ib major again20';b.textContent='再玩新手教学';b.onclick=enter;guide.prepend(b)
+  const b=document.createElement('button');b.className='ib major again20';b.textContent='新手教学 · 试玩一局';b.onclick=enter;guide.prepend(b)
  });
- write(seen,true);
- if(first&&!s.war&&!modal.open&&!ledger.length)enter()
  })
 })();
 </script>
