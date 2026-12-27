@@ -843,9 +843,6 @@ body.playing{padding-top:calc(var(--board,112px) + 5px)}
  .training #story .reading23 .cry{font-size:15px}
  .training #story .reading23.vows>p{display:none}
 }
-body:not(.training) #story>.fresh23{outline:3px solid #edab32;outline-offset:2px;box-shadow:0 0 0 6px #ffda7455}
-body:not(.training) .fresh23 :is(.resultNote,.cry,.pledge,.ord+p,.resolve>div>p,.cheer){background:#ffedac;color:#42283b;border-radius:6px}
-body:not(.training) .fresh23 .cry:before{background:#ffedac}
 
 #halo21{position:fixed;pointer-events:none;z-index:9998;border:3px solid #fff5ae;border-radius:15px;box-shadow:0 0 0 3px #ffad17,0 0 0 5px #482544,0 0 0 120vmax #100d30bd}
 #halo21:before{content:"";position:absolute;inset:-5px;border:3px solid #ffd854;border-radius:17px;animation:guideRing 1.4s ease-out infinite}
@@ -903,21 +900,7 @@ body:not(.training) .fresh23 .cry:before{background:#ffedac}
  ['next','最终决战','决战中无法撤退，也不能请求盟友支援。击败最后一名对手即可获胜。','点击「开始决战」',()=>push(()=>false)],
  ['home','练习完成','你已赢得决战。练习不计入战绩，也不会发放圣杯。正式对局每获胜一次可获得一座圣杯。','点击「返回主页」结束练习',exitGuide]
  ];
- // Only the most recent personal event gets the emphasis.
- const personalEntry='article:not(.pair),.clash';
- let fresh,timer,reading;
- function clearFresh(){
-  clearTimeout(timer);fresh?.classList.remove('fresh23');fresh=null
- }
- new MutationObserver(records=>{
-  if(saved||!s.war)return;
-  const nodes=records.flatMap(r=>Array.from(r.addedNodes));
-  if(nodes.length>10)return;
-  const last=nodes.reverse().find(el=>el.matches?.(personalEntry));
-  if(!last)return;
-  clearFresh();fresh=last;fresh.classList.add('fresh23');
-  timer=setTimeout(clearFresh,4200)
- }).observe(story,{childList:true});
+ let reading;
  function selectReading(){
   const selectors=['.joinNote','.joinNote','.joinNote','.order',null,'.order','.art','.escape','.escape','.order','.vows','.win'];
   const selector=selectors[index-2];
@@ -977,7 +960,7 @@ body:not(.training) .fresh23 .cry:before{background:#ffedac}
  }
  function enter(){
   if(saved)return;
-  clearFresh();pause();dismiss();observer?.disconnect();
+  pause();dismiss();observer?.disconnect();
   if(modal.open)modal.close();
   saved={state:s,settings:{...prefs},y:scrollY};
   document.body.classList.add('training');
