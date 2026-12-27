@@ -741,7 +741,7 @@ body.playing{padding-top:calc(var(--board,112px) + 5px)}
 .save18 a{border:2px solid var(--ink);background:#ffd464;color:var(--ink);text-decoration:none;padding:9px 17px;border-radius:15px;box-shadow:0 3px var(--ink)}
 .congrats [data-a=report]{margin:8px auto 12px;display:block;background:#ffe599}
 </style>
-<script defer src="v18-play.js" onerror="document.querySelector('#opening').innerHTML='加载中断，请检查网络。&lt;button onclick=location.reload()&gt;重试&lt;/button&gt;'"></script>
+<script defer src="v26-play.js" onerror="document.querySelector('#opening').innerHTML='加载中断，请检查网络。&lt;button onclick=location.reload()&gt;重试&lt;/button&gt;'"></script>
 </head>
 <body>
 <header>
@@ -765,7 +765,7 @@ body.playing{padding-top:calc(var(--board,112px) + 5px)}
  const cacheName='seven-art-19',status=document.getElementById('warm19'),kept=new Map();
  const store=(async()=>{try{return await caches.open(cacheName)}catch{return null}})();
  const sw=navigator.serviceWorker;
- if(sw)sw.register('./v20-worker.js').catch(()=>{});
+ if(sw)sw.register('./v26-worker.js').catch(()=>{});
  let active=false,retry,delay=3000;
  async function load(file){
   const cache=await store;
@@ -865,7 +865,8 @@ body.playing{padding-top:calc(var(--board,112px) + 5px)}
 </style>
 <script>
 (()=>{
- document.addEventListener('DOMContentLoaded',()=>{
+ document.addEventListener('DOMContentLoaded',async()=>{
+ if(typeof ready26!=='undefined')await ready26;
  if(typeof begin!=='function'||typeof s==='undefined'||!s)return;
  const home=document.querySelector('#go20'),halo=document.createElement('div'),tip=document.createElement('aside');
  halo.id='halo21';tip.id='coach21';tip.setAttribute('role','status');
